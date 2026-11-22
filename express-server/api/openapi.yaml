@@ -1,0 +1,429 @@
+openapi: 3.0.0
+info:
+  contact:
+    email: inf26dw1g32@gmail.com
+    name: inf26dw1g32
+  description: |
+    Asset inventory and controller.
+    Development Team:
+      - A050079@umaia.pt
+      - A048579@umaia.pt
+      - A022928@umaia.pt
+      - A050287@umaia.pt
+  title: Asset Manager
+  version: 0.0.1
+servers:
+- description: My localhost server
+  url: http://localhost:8080
+  variables:
+    basePath:
+      default: /
+paths:
+  /User:
+    get:
+      operationId: getAllUsers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/User"
+                type: array
+          description: Users retrieved successfully
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all users
+      tags:
+      - GetUserInfo
+      x-eov-operation-handler: controllers/GetUserInfoController
+    post:
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: User created successfully
+        "400":
+          description: Invalid user data
+        "409":
+          description: User already exists
+        "500":
+          description: Internal Server Error
+      summary: Create a new user
+      tags:
+      - CreateUser
+      x-eov-operation-handler: controllers/CreateUserController
+  /User/{UserID}:
+    get:
+      operationId: getUserByID
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: UserID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: User retrieved successfully
+        "400":
+          description: Invalid UserID
+        "404":
+          description: User not found
+        "500":
+          description: Internal Server Error
+      summary: Retrieve user by ID
+      tags:
+      - GetUserInfo
+      x-eov-operation-handler: controllers/GetUserInfoController
+    patch:
+      operationId: updateUser
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: UserID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUser_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+          description: User updated successfully
+        "400":
+          description: Invalid user data
+        "404":
+          description: User not found
+        "409":
+          description: Email already exists
+        "500":
+          description: Internal Server Error
+      summary: Update user information
+      tags:
+      - UpdateUser
+      x-eov-operation-handler: controllers/UpdateUserController
+  /asset:
+    get:
+      operationId: getAllAssets
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Asset"
+                type: array
+          description: Assets retrieved successfully
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all assets
+      tags:
+      - GetAssetInfo
+      x-eov-operation-handler: controllers/GetAssetInfoController
+    post:
+      operationId: createAsset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Asset"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+          description: Asset created successfully
+        "400":
+          description: Invalid asset data
+        "404":
+          description: Assigned user not found
+        "409":
+          description: Asset already exists
+        "500":
+          description: Internal Server Error
+      summary: Create a new asset
+      tags:
+      - CreateAsset
+      x-eov-operation-handler: controllers/CreateAssetController
+  /asset/{AssetID}:
+    delete:
+      operationId: deleteAsset
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: AssetID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "204":
+          description: Asset deleted successfully
+        "400":
+          description: Invalid AssetID
+        "404":
+          description: Asset not found
+        "500":
+          description: Internal Server Error
+      summary: Delete asset by ID
+      tags:
+      - DeleteAsset
+      x-eov-operation-handler: controllers/DeleteAssetController
+    get:
+      operationId: getAssetByID
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: AssetID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+          description: Asset retrieved successfully
+        "400":
+          description: Invalid AssetID
+        "404":
+          description: Asset not found
+        "500":
+          description: Internal Server Error
+      summary: Retrieve asset by ID
+      tags:
+      - GetAssetInfo
+      x-eov-operation-handler: controllers/GetAssetInfoController
+    patch:
+      operationId: updateAsset
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: AssetID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAsset_request"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+          description: Asset updated successfully
+        "400":
+          description: Invalid asset data
+        "404":
+          description: Asset or assigned user not found
+        "409":
+          description: Asset already exists
+        "500":
+          description: Internal Server Error
+      summary: Update asset information
+      tags:
+      - UpdateAsset
+      x-eov-operation-handler: controllers/UpdateAssetController
+  /User/{UserID}/assets:
+    get:
+      operationId: getUserAssets
+      parameters:
+      - description: ID of the user whose assets will be retrieved
+        example: 1
+        explode: false
+        in: path
+        name: UserID
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Asset"
+                type: array
+          description: User assets retrieved successfully
+        "400":
+          description: Invalid UserID
+        "404":
+          description: User not found
+        "500":
+          description: Internal Server Error
+      summary: Retrieve all assets assigned to a specific user
+      tags:
+      - GetUserAssets
+      x-eov-operation-handler: controllers/GetUserAssetsController
+components:
+  schemas:
+    User:
+      additionalProperties: false
+      example:
+        UserID: 0
+        Nome: Miguel Silva
+        Email: miguel.silva@gmail.com
+        Departamento: IT
+      properties:
+        UserID:
+          format: int64
+          readOnly: true
+          type: integer
+        Nome:
+          example: Miguel Silva
+          type: string
+        Email:
+          example: miguel.silva@gmail.com
+          format: email
+          type: string
+        Departamento:
+          example: IT
+          type: string
+      required:
+      - Departamento
+      - Email
+      - Nome
+      - UserID
+      title: User
+      type: object
+    Asset:
+      additionalProperties: false
+      example:
+        AssetID: 0
+        Categoria: Monitor
+        Marca: Dell
+        SN: SN
+        Status: true
+        UserID: 1
+      properties:
+        AssetID:
+          format: int64
+          readOnly: true
+          type: integer
+        Categoria:
+          enum:
+          - Monitor
+          - Rato
+          - Teclado
+          - Portatil
+          - Desktop
+          - Telemovel
+          - Headset
+          - EPI
+          - Mochila
+          example: Monitor
+          type: string
+        Marca:
+          example: Dell
+          type: string
+        SN:
+          type: string
+        Status:
+          description: |
+            True if the asset is assigned to a user, false if it is available.
+          example: true
+          type: boolean
+        UserID:
+          description: |
+            Foreign key referencing User.UserID. NULL if the asset is not assigned.
+          example: 1
+          format: int64
+          nullable: true
+          type: integer
+      required:
+      - AssetID
+      - Categoria
+      - Marca
+      - SN
+      - Status
+      title: Asset
+      type: object
+    UpdateUser_request:
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        Nome:
+          type: string
+        Email:
+          format: email
+          type: string
+        Departamento:
+          type: string
+      type: object
+    UpdateAsset_request:
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        Categoria:
+          enum:
+          - Monitor
+          - Rato
+          - Teclado
+          - Portatil
+          - Desktop
+          - Telemovel
+          - Headset
+          - EPI
+          - Mochila
+          type: string
+        Marca:
+          type: string
+        SN:
+          type: string
+        Status:
+          type: boolean
+        UserID:
+          format: int64
+          nullable: true
+          type: integer
+      type: object
