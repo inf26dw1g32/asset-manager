@@ -1,0 +1,1722 @@
+{
+  "info": {
+    "_postman_id": "6fdc45ef-b40a-4b9d-93f2-22288453d3fe",
+    "name": "Asset Manager API",
+    "description": "Collection da API REST Asset Manager (grupo inf26dw1g32, Desenvolvimento Web I).\n\nRecursos: User, Fornecedor, Asset e Stock.\nRelações: User 1:n Asset, Fornecedor 1:n Asset, Asset 1:1 Stock.\n\nComo usar:\n1. Arrancar a aplicação com `docker compose up`.\n2. Importar esta collection e o environment `local` e selecioná-lo.\n3. Correr a collection inteira no Collection Runner, pela ordem das pastas: os pedidos guardam os IDs criados em variáveis ({{userId}}, {{fornecedorId}}, {{assetId}}) e usam-nos nos seguintes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "description": "Recurso User (utilizadores).",
+      "item": [
+        {
+          "name": "Listar utilizadores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/User",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const list = pm.response.json();",
+                  "if (list.length) pm.test('Cada elemento tem os campos do schema', () => pm.expect(list[0]).to.include.all.keys(['UserID','Nome','Email','Departamento']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar utilizador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/User",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User"
+              ]
+            },
+            "description": "Cria um utilizador com email único; guarda o ID em {{userId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Ana Teste\",\n  \"Email\": \"{{userEmail}}\",\n  \"Departamento\": \"IT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Email único em cada execução (evita 409)",
+                  "pm.collectionVariables.set('userEmail', `ana.teste.${Date.now()}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const u = pm.response.json();",
+                  "pm.test('Tem os campos do schema', () => pm.expect(u).to.include.all.keys(['UserID','Nome','Email','Departamento']));",
+                  "pm.collectionVariables.set('userId', u.UserID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter utilizador por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/User/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User",
+                "{{userId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('UserID corresponde', () => pm.expect(pm.response.json().UserID).to.eql(Number(pm.collectionVariables.get('userId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar utilizador",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/User/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User",
+                "{{userId}}"
+              ]
+            },
+            "description": "Atualização parcial.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Departamento\": \"Logística\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Departamento atualizado', () => pm.expect(pm.response.json().Departamento).to.eql('Logística'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fornecedores",
+      "description": "Recurso Fornecedor (onde os equipamentos foram comprados).",
+      "item": [
+        {
+          "name": "Listar fornecedores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const list = pm.response.json();",
+                  "if (list.length) pm.test('Cada elemento tem os campos do schema', () => pm.expect(list[0]).to.include.all.keys(['FornecedorID','Nome','Morada','Contacto','NIF','Email']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar fornecedor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor"
+              ]
+            },
+            "description": "Cria um fornecedor com NIF único; guarda o ID em {{fornecedorId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Fornecedor Teste Lda\",\n  \"Morada\": \"Rua da Liberdade, 10, 4000-100 Porto\",\n  \"Contacto\": \"229000000\",\n  \"NIF\": \"{{fornecedorNIF}}\",\n  \"Email\": \"geral@fornecedor-teste.example.pt\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// NIF de 9 dígitos diferente em cada execução (evita 409)",
+                  "pm.collectionVariables.set('fornecedorNIF', '5' + String(Date.now()).slice(-8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const f = pm.response.json();",
+                  "pm.test('Tem os campos do schema', () => pm.expect(f).to.include.all.keys(['FornecedorID','Nome','Morada','Contacto','NIF','Email']));",
+                  "pm.test('NIF corresponde ao enviado', () => pm.expect(f.NIF).to.eql(pm.collectionVariables.get('fornecedorNIF')));",
+                  "pm.collectionVariables.set('fornecedorId', f.FornecedorID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter fornecedor por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('FornecedorID corresponde', () => pm.expect(pm.response.json().FornecedorID).to.eql(Number(pm.collectionVariables.get('fornecedorId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar fornecedor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}"
+              ]
+            },
+            "description": "Atualização parcial.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Contacto\": \"220000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Contacto atualizado', () => pm.expect(pm.response.json().Contacto).to.eql('220000000'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assets",
+      "description": "Recurso Asset (equipamentos).",
+      "item": [
+        {
+          "name": "Listar assets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const list = pm.response.json();",
+                  "if (list.length) pm.test('Cada elemento tem os campos do schema', () => pm.expect(list[0]).to.include.all.keys(['AssetID','Categoria','Marca','SN','Status','UserID','FornecedorID']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": "Cria um equipamento atribuído ao utilizador e ao fornecedor criados antes; guarda o ID em {{assetId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Categoria\": \"Portatil\",\n  \"Marca\": \"Dell\",\n  \"SN\": \"{{assetSN}}\",\n  \"Status\": true,\n  \"UserID\": {{userId}},\n  \"FornecedorID\": {{fornecedorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// SN único em cada execução (evita 409)",
+                  "pm.collectionVariables.set('assetSN', `SN-TESTE-${Date.now()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const a = pm.response.json();",
+                  "pm.test('Tem os campos do schema', () => pm.expect(a).to.include.all.keys(['AssetID','Categoria','Marca','SN','Status','UserID','FornecedorID']));",
+                  "pm.test('Atribuído ao utilizador certo', () => pm.expect(a.UserID).to.eql(Number(pm.collectionVariables.get('userId'))));",
+                  "pm.test('Ligado ao fornecedor certo', () => pm.expect(a.FornecedorID).to.eql(Number(pm.collectionVariables.get('fornecedorId'))));",
+                  "pm.collectionVariables.set('assetId', a.AssetID);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter asset por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/asset/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('AssetID corresponde', () => pm.expect(pm.response.json().AssetID).to.eql(Number(pm.collectionVariables.get('assetId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar asset",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset",
+                "{{assetId}}"
+              ]
+            },
+            "description": "Atualização parcial.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Marca\": \"Lenovo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Marca atualizada', () => pm.expect(pm.response.json().Marca).to.eql('Lenovo'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "description": "Recurso Stock (quantidades de cada asset; a chave é o AssetID). QTD_Disp = QTD_Total - QTD_Usada.",
+      "item": [
+        {
+          "name": "Listar stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const list = pm.response.json();",
+                  "if (list.length) pm.test('Cada elemento tem os campos do schema', () => pm.expect(list[0]).to.include.all.keys(['AssetID','QTD_Disp','QTD_Total','QTD_Usada']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar stock do asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock"
+              ]
+            },
+            "description": "Cria o stock do asset criado antes. A QTD_Disp é calculada pela API (10 - 3 = 7).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"AssetID\": {{assetId}},\n  \"QTD_Total\": 10,\n  \"QTD_Usada\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const s = pm.response.json();",
+                  "pm.test('Tem os campos do schema', () => pm.expect(s).to.include.all.keys(['AssetID','QTD_Disp','QTD_Total','QTD_Usada']));",
+                  "pm.test('AssetID corresponde', () => pm.expect(s.AssetID).to.eql(Number(pm.collectionVariables.get('assetId'))));",
+                  "pm.test('QTD_Disp = QTD_Total - QTD_Usada', () => pm.expect(s.QTD_Disp).to.eql(s.QTD_Total - s.QTD_Usada));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obter stock do asset",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "pm.test('AssetID corresponde', () => pm.expect(pm.response.json().AssetID).to.eql(Number(pm.collectionVariables.get('assetId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Atualizar stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "{{assetId}}"
+              ]
+            },
+            "description": "Usa mais 2 unidades; a QTD_Disp deve passar para 5.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"QTD_Usada\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const s = pm.response.json();",
+                  "pm.test('QTD_Usada atualizada', () => pm.expect(s.QTD_Usada).to.eql(5));",
+                  "pm.test('QTD_Disp recalculada', () => pm.expect(s.QTD_Disp).to.eql(s.QTD_Total - s.QTD_Usada));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Relações",
+      "description": "User 1:n Asset, Fornecedor 1:n Asset e Asset 1:1 Stock.",
+      "item": [
+        {
+          "name": "Assets de um utilizador (User 1:n Asset)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/User/{{userId}}/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User",
+                "{{userId}}",
+                "assets"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const list = pm.response.json();",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Inclui o asset criado', () => pm.expect(list.map(a => a.AssetID)).to.include(Number(pm.collectionVariables.get('assetId'))));",
+                  "pm.test('Todos pertencem a este user', () => list.forEach(a => pm.expect(a.UserID).to.eql(Number(pm.collectionVariables.get('userId')))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assets de um fornecedor (Fornecedor 1:n Asset)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}",
+                "assets"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta em JSON', () => pm.response.to.be.json);",
+                  "const list = pm.response.json();",
+                  "pm.test('Devolve um array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Inclui o asset criado', () => pm.expect(list.map(a => a.AssetID)).to.include(Number(pm.collectionVariables.get('assetId'))));",
+                  "pm.test('Todos pertencem a este fornecedor', () => list.forEach(a => pm.expect(a.FornecedorID).to.eql(Number(pm.collectionVariables.get('fornecedorId')))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos de erro",
+      "description": "Mostram que a API valida os dados e devolve os códigos HTTP corretos.",
+      "item": [
+        {
+          "name": "400 - Utilizador sem campos obrigatórios",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/User",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Sem Email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Email inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/User",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Teste\",\n  \"Email\": \"isto-nao-e-email\",\n  \"Departamento\": \"IT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Email repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/User",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User"
+              ]
+            },
+            "description": "Usa o email do utilizador criado antes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Duplicado\",\n  \"Email\": \"{{userEmail}}\",\n  \"Departamento\": \"IT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Utilizador inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/User/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - ID inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/User/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "User",
+                "abc"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - NIF com tamanho errado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"NIF Errado\",\n  \"Morada\": \"Rua X\",\n  \"Contacto\": \"229000000\",\n  \"NIF\": \"123\",\n  \"Email\": \"nif@example.pt\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - NIF repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor"
+              ]
+            },
+            "description": "Usa o NIF do fornecedor criado antes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Nome\": \"Duplicado\",\n  \"Morada\": \"Rua X\",\n  \"Contacto\": \"229000000\",\n  \"NIF\": \"{{fornecedorNIF}}\",\n  \"Email\": \"dup@example.pt\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Fornecedor inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Categoria fora do enum",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Categoria\": \"Frigorifico\",\n  \"Marca\": \"Dell\",\n  \"SN\": \"SN-INVALIDO\",\n  \"Status\": false,\n  \"FornecedorID\": {{fornecedorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Asset com utilizador inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Categoria\": \"Rato\",\n  \"Marca\": \"Logitech\",\n  \"SN\": \"SN-USER-INEXISTENTE\",\n  \"Status\": true,\n  \"UserID\": 999999,\n  \"FornecedorID\": {{fornecedorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Asset com fornecedor inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Categoria\": \"Rato\",\n  \"Marca\": \"Logitech\",\n  \"SN\": \"SN-FORN-INEXISTENTE\",\n  \"Status\": false,\n  \"FornecedorID\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - SN repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset"
+              ]
+            },
+            "description": "Usa o SN do asset criado antes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Categoria\": \"Rato\",\n  \"Marca\": \"Logitech\",\n  \"SN\": \"{{assetSN}}\",\n  \"Status\": false,\n  \"FornecedorID\": {{fornecedorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - PATCH sem campos",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/asset/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset",
+                "{{assetId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Stock com QTD_Usada maior que QTD_Total",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "{{assetId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"QTD_Usada\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - Stock com quantidade negativa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"AssetID\": {{assetId}},\n  \"QTD_Total\": -1,\n  \"QTD_Usada\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Stock repetido para o mesmo asset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock"
+              ]
+            },
+            "description": "O asset já tem stock (1:1).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"AssetID\": {{assetId}},\n  \"QTD_Total\": 1,\n  \"QTD_Usada\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Stock de asset inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"AssetID\": 999999,\n  \"QTD_Total\": 1,\n  \"QTD_Usada\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 - Apagar fornecedor com assets",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}"
+              ]
+            },
+            "description": "Não pode apagar um fornecedor que ainda tem equipamentos associados."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Limpeza (DELETE)",
+      "description": "Apaga o que foi criado, pela ordem certa (stock → asset → fornecedor).",
+      "item": [
+        {
+          "name": "Apagar stock",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Stock já apagado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stock/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stock",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apagar asset",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/asset/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Asset já apagado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/asset/{{assetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "asset",
+                "{{assetId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apagar fornecedor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - Fornecedor já apagado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/fornecedor/{{fornecedorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "fornecedor",
+                "{{fornecedorId}}"
+              ]
+            },
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "fornecedorId",
+      "value": ""
+    },
+    {
+      "key": "fornecedorNIF",
+      "value": ""
+    },
+    {
+      "key": "assetId",
+      "value": ""
+    },
+    {
+      "key": "assetSN",
+      "value": ""
+    }
+  ]
+}
