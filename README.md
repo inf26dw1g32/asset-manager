@@ -19,8 +19,8 @@ A API foi desenvolvida com uma abordagem **design-first**: primeiro definimos o 
 | [`mysql/`](mysql/) | Scripts da base de dados (`01-schema.sql`, `02-data.sql`) e Dockerfile da imagem MySQL |
 | [`compose.yaml`](compose.yaml) | Configuração multi-contentor (Docker Compose) |
 | [`.env.example`](.env.example) | Modelo das variáveis de ambiente |
-| `postman/` | Collection do Postman — **FALTA CRIAR** |
-| `doc/` | Capítulos do relatório — **FALTA CRIAR** |
+| `postman/` | Collection do Postman — $\color{red}{\textsf{FALTA CRIAR}}$ |
+| `doc/` | Capítulos do relatório — $\color{red}{\textsf{FALTA CRIAR}}$ |
 
 ## Como executar
 
@@ -123,7 +123,7 @@ Os erros são devolvidos em JSON, no formato:
 
 ### Postman
 
-## FALTA: COLLECTION DO POSTMAN
+## $\color{red}{\textsf{FALTA: COLLECTION DO POSTMAN}}$
 
 **Exportar a collection do Postman para a pasta `postman/` e colocar aqui o link.**
 
@@ -131,32 +131,32 @@ Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
 
 ## Imagens Docker
 
-## FALTA: LINKS DO DOCKERHUB
+## $\color{red}{\textsf{FALTA: LINKS DO DOCKERHUB}}$
 
 **Fazer `docker push` das duas imagens e colocar aqui os links dos repositórios públicos.**
 
 | Imagem | DockerHub |
 |---|---|
-| API (Node.js) | **FALTA LINK** |
-| Base de dados (MySQL) | **FALTA LINK** |
+| API (Node.js) | $\color{red}{\textsf{FALTA LINK}}$ |
+| Base de dados (MySQL) | $\color{red}{\textsf{FALTA LINK}}$ |
 
 ## Galeria
 
-## FALTA: PRINTS
+## $\color{red}{\textsf{FALTA: PRINTS}}$
 
 **Guardar os prints em `doc/images/` e substituir cada linha abaixo pela imagem.**
 
-### FALTA PRINT: Swagger UI com a lista de endpoints (`swagger-ui.png`)
+### $\color{red}{\textsf{FALTA PRINT: SWAGGER UI COM A LISTA DE ENDPOINTS}}$ (`swagger-ui.png`)
 
-### FALTA PRINT: POST /User com resposta 201 (`swagger-post.png`)
+### $\color{red}{\textsf{FALTA PRINT: POST /USER COM RESPOSTA 201}}$ (`swagger-post.png`)
 
-### FALTA PRINT: GET /User/{UserID}/assets com a lista de assets — relação 1:n (`user-assets.png`)
+### $\color{red}{\textsf{FALTA PRINT: GET /USER/USERID/ASSETS - RELAÇÃO 1:N}}$ (`user-assets.png`)
 
-### FALTA PRINT: POST /User com campos em falta e resposta 400 (`erro-400.png`)
+### $\color{red}{\textsf{FALTA PRINT: POST /USER COM CAMPOS EM FALTA E RESPOSTA 400}}$ (`erro-400.png`)
 
-### FALTA PRINT: Collection no Postman (`postman.png`)
+### $\color{red}{\textsf{FALTA PRINT: COLLECTION NO POSTMAN}}$ (`postman.png`)
 
-### FALTA PRINT: `docker compose ps` com os dois contentores a correr (`docker-compose-ps.png`)
+### $\color{red}{\textsf{FALTA PRINT: DOCKER COMPOSE PS COM OS DOIS CONTENTORES A CORRER}}$ (`docker-compose-ps.png`)
 
 ## Tecnologias
 
@@ -175,15 +175,15 @@ Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
 
 ## Relatório
 
-## FALTA: CAPÍTULOS DO RELATÓRIO
+## $\color{red}{\textsf{FALTA: CAPÍTULOS DO RELATÓRIO}}$
 
 **Criar os ficheiros em `doc/` e voltar a pôr os links.**
 
-- Capítulo 1: Apresentação do projeto — **FALTA `doc/c1.md`**
-- Capítulo 2: Recursos — **FALTA `doc/c2.md`**
-- Capítulo 3: Produto — **FALTA `doc/c3.md`**
-- Capítulo 4: Apresentação — **FALTA `doc/c4.md`**
-- Utilização de Inteligência Artificial — **FALTA `doc/ia.md`**
+- Capítulo 1: Apresentação do projeto — $\color{red}{\textsf{FALTA}}$ `doc/c1.md`
+- Capítulo 2: Recursos — $\color{red}{\textsf{FALTA}}$ `doc/c2.md`
+- Capítulo 3: Produto — $\color{red}{\textsf{FALTA}}$ `doc/c3.md`
+- Capítulo 4: Apresentação — $\color{red}{\textsf{FALTA}}$ `doc/c4.md`
+- Utilização de Inteligência Artificial — $\color{red}{\textsf{FALTA}}$ `doc/ia.md`
 
 ## Equipa
 
