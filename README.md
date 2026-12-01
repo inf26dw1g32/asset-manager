@@ -1,8 +1,8 @@
 # Asset Manager
 
-Repositório do trabalho prático de **Desenvolvimento Web I** (1.º ano, 1.º semestre), Licenciatura em Informática da **Universidade da Maia (UMAIA)**, ano letivo 2026/27.
+Repositório do trabalho prático de **Desenvolvimento Web I**, Licenciatura em Informática da **Universidade da Maia (UMAIA)**, ano letivo 2026/27.
 
-Desenvolvido pelo grupo **inf26dw1g32**: [@utilizador1](https://github.com/), [@utilizador2](https://github.com/), [@utilizador3](https://github.com/), [@utilizador4](https://github.com/).
+Desenvolvido pelo grupo **inf26dw1g32**: [@utilizador1](https://github.com/), a048579(https://github.com/), [@utilizador3](https://github.com/), [@utilizador4](https://github.com/).
 
 ## Descrição do tema
 
