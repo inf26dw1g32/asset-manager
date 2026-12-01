@@ -1,8 +1,8 @@
 # Asset Manager
 
-Repositório do trabalho prático de **Desenvolvimento Web I**, Licenciatura em Informática da **Universidade da Maia (UMAIA)**, ano letivo 2026/27.
+Repositório do trabalho prático de **Desenvolvimento Web I** (1.º ano, 1.º semestre), Licenciatura em Informática da **Universidade da Maia (UMAIA)**, ano letivo 2026/27.
 
-Desenvolvido pelo grupo **inf26dw1g32**: [@utilizador1](https://github.com/), a048579(https://github.com/), [@utilizador3](https://github.com/), [@utilizador4](https://github.com/).
+Desenvolvido pelo grupo **inf26dw1g32**: António Pereira, João Pinto, Luís Alves e Miguel Fernandes.
 
 ## Descrição do tema
 
@@ -19,8 +19,8 @@ A API foi desenvolvida com uma abordagem **design-first**: primeiro definimos o 
 | [`mysql/`](mysql/) | Scripts da base de dados (`01-schema.sql`, `02-data.sql`) e Dockerfile da imagem MySQL |
 | [`compose.yaml`](compose.yaml) | Configuração multi-contentor (Docker Compose) |
 | [`.env.example`](.env.example) | Modelo das variáveis de ambiente |
-| [`postman/`](postman/) | Collection do Postman *(a acrescentar)* |
-| [`doc/`](doc/) | Capítulos do relatório |
+| `postman/` | Collection do Postman — **FALTA CRIAR** |
+| `doc/` | Capítulos do relatório — **FALTA CRIAR** |
 
 ## Como executar
 
@@ -123,14 +123,40 @@ Os erros são devolvidos em JSON, no formato:
 
 ### Postman
 
-A collection do Postman está em [`postman/`](postman/). Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
+## FALTA: COLLECTION DO POSTMAN
+
+**Exportar a collection do Postman para a pasta `postman/` e colocar aqui o link.**
+
+Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
 
 ## Imagens Docker
 
+## FALTA: LINKS DO DOCKERHUB
+
+**Fazer `docker push` das duas imagens e colocar aqui os links dos repositórios públicos.**
+
 | Imagem | DockerHub |
 |---|---|
-| API (Node.js) | [inf26dw1g32/asset-manager-api](https://hub.docker.com/r/inf26dw1g32/asset-manager-api) |
-| Base de dados (MySQL) | [inf26dw1g32/asset-manager-mysql](https://hub.docker.com/r/inf26dw1g32/asset-manager-mysql) |
+| API (Node.js) | **FALTA LINK** |
+| Base de dados (MySQL) | **FALTA LINK** |
+
+## Galeria
+
+## FALTA: PRINTS
+
+**Guardar os prints em `doc/images/` e substituir cada linha abaixo pela imagem.**
+
+### FALTA PRINT: Swagger UI com a lista de endpoints (`swagger-ui.png`)
+
+### FALTA PRINT: POST /User com resposta 201 (`swagger-post.png`)
+
+### FALTA PRINT: GET /User/{UserID}/assets com a lista de assets — relação 1:n (`user-assets.png`)
+
+### FALTA PRINT: POST /User com campos em falta e resposta 400 (`erro-400.png`)
+
+### FALTA PRINT: Collection no Postman (`postman.png`)
+
+### FALTA PRINT: `docker compose ps` com os dois contentores a correr (`docker-compose-ps.png`)
 
 ## Tecnologias
 
@@ -149,17 +175,21 @@ A collection do Postman está em [`postman/`](postman/). Para a usar: no Postman
 
 ## Relatório
 
-- Capítulo 1: [Apresentação do projeto](doc/c1.md)
-- Capítulo 2: [Recursos](doc/c2.md)
-- Capítulo 3: [Produto](doc/c3.md)
-- Capítulo 4: [Apresentação](doc/c4.md)
-- [Utilização de Inteligência Artificial](doc/ia.md)
+## FALTA: CAPÍTULOS DO RELATÓRIO
+
+**Criar os ficheiros em `doc/` e voltar a pôr os links.**
+
+- Capítulo 1: Apresentação do projeto — **FALTA `doc/c1.md`**
+- Capítulo 2: Recursos — **FALTA `doc/c2.md`**
+- Capítulo 3: Produto — **FALTA `doc/c3.md`**
+- Capítulo 4: Apresentação — **FALTA `doc/c4.md`**
+- Utilização de Inteligência Artificial — **FALTA `doc/ia.md`**
 
 ## Equipa
 
-| Nome | Número | GitHub |
-|---|---|---|
-| Luís _(apelido)_ | A048579 | [@utilizador](https://github.com/) |
-| João Pinto | A050079 | [@utilizador](https://github.com/) |
-| Miguel Fernandes | A050287 | [@utilizador](https://github.com/) |
-| _(nome)_ | A022928 | [@utilizador](https://github.com/) |
+| Nome | Número |
+|---|---|
+| António Pereira | A022928 |
+| João Pinto | A050079 |
+| Luís Alves | A048579 |
+| Miguel Fernandes | A050287 |
