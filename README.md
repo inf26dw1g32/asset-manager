@@ -158,14 +158,14 @@ Para usar:
 
 ## Imagens Docker
 
-## $\color{red}{\textsf{FALTA: LINKS DO DOCKERHUB}}$
-
-**Fazer `docker push` das duas imagens e colocar aqui os links dos repositórios públicos.**
-
 | Imagem | DockerHub |
 |---|---|
-| API (Node.js) | $\color{red}{\textsf{FALTA LINK}}$ |
-| Base de dados (MySQL) | $\color{red}{\textsf{FALTA LINK}}$ |
+| API (Node.js) | [inf26dw1g32/asset-manager-api](https://hub.docker.com/r/inf26dw1g32/asset-manager-api) |
+| Base de dados (MySQL) | [inf26dw1g32/asset-manager-mysql](https://hub.docker.com/r/inf26dw1g32/asset-manager-mysql) |
+
+## $\color{red}{\textsf{FALTA: PUSH FINAL DAS IMAGENS}}$
+
+**Fazer `docker push` das duas imagens depois de o código e a base de dados estarem concluídos.**
 
 ## Galeria
 
