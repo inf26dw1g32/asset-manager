@@ -1,7 +1,7 @@
-openapi: 3.0.0
+openapi: 3.0.3
 info:
   title: Asset Manager
-  version: 0.0.1
+  version: 1.0.0
   description: |
     Asset inventory and controller.
     Development Team:
@@ -15,10 +15,7 @@ info:
 
 servers:
   - url: http://localhost:8080
-    description: My localhost server
-    variables:
-      basePath:
-        default: /
+    description: Local server (Docker Compose)
 
 components:
   schemas:
