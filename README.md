@@ -6,7 +6,7 @@ Desenvolvido pelo grupo **inf26dw1g32**: António Pereira, João Pinto, Luís Al
 
 ## Descrição do tema
 
-O **Asset Manager** é uma API REST para gerir o inventário de equipamentos de uma organização (monitores, portáteis, telemóveis, headsets…) e saber a que utilizador está atribuído cada equipamento.
+O **Asset Manager** é uma API REST para gerir o inventário de equipamentos de uma organização (monitores, portáteis, telemóveis, headsets…): a que utilizador está atribuído cada equipamento, a que fornecedor foi comprado e que quantidades existem em stock.
 
 A API foi desenvolvida com uma abordagem **design-first**: primeiro definimos o contrato da API no formato **OpenAPI 3.0** e, a partir dele, gerámos a estrutura do servidor **Node.js/Express** com o OpenAPI Generator. Os dados são guardados em **MySQL** e a aplicação corre em **Docker** (dois contentores: API + base de dados).
 
@@ -19,8 +19,8 @@ A API foi desenvolvida com uma abordagem **design-first**: primeiro definimos o 
 | [`mysql/`](mysql/) | Scripts da base de dados (`01-schema.sql`, `02-data.sql`) e Dockerfile da imagem MySQL |
 | [`compose.yaml`](compose.yaml) | Configuração multi-contentor (Docker Compose) |
 | [`.env.example`](.env.example) | Modelo das variáveis de ambiente |
-| `postman/` | Collection do Postman — $\color{red}{\textsf{FALTA CRIAR}}$ |
-| `doc/` | Capítulos do relatório — $\color{red}{\textsf{FALTA CRIAR}}$ |
+| [`postman/`](postman/) | Collection e environment do Postman |
+| [`doc/`](doc/) | Capítulos do relatório |
 
 ## Como executar
 
@@ -65,14 +65,24 @@ Para parar: `docker compose down`. Para apagar também os dados: `docker compose
 
 A API está documentada no ficheiro [`openapi.yaml`](openapi.yaml), no formato **OpenAPI 3.0**. Com a aplicação a correr, a mesma documentação pode ser consultada e testada no **Swagger UI** em <http://localhost:8080/api-docs>.
 
+## $\color{red}{\textsf{FALTA: ATUALIZAR O OPENAPI.YAML COM FORNECEDOR E STOCK}}$
+
+**O `openapi.yaml` ainda só descreve `User` e `Asset`. Os recursos `Fornecedor` e `Stock` (e o campo `FornecedorID` do Asset) já estão na collection do Postman, mas falta acrescentá-los ao OpenAPI, à base de dados e ao servidor.**
+
 ### Recursos
 
 | Recurso | Campos | Descrição |
 |---|---|---|
 | **User** | `UserID`, `Nome`, `Email`, `Departamento` | Utilizadores da organização |
-| **Asset** | `AssetID`, `Categoria`, `Marca`, `SN`, `Status`, `UserID` | Equipamentos do inventário |
+| **Fornecedor** | `FornecedorID`, `Nome`, `Morada`, `Contacto`, `NIF`, `Email` | Fornecedores dos equipamentos |
+| **Asset** | `AssetID`, `Categoria`, `Marca`, `SN`, `Status`, `UserID`, `FornecedorID` | Equipamentos do inventário |
+| **Stock** | `AssetID`, `QTD_Total`, `QTD_Usada`, `QTD_Disp` | Quantidades de cada equipamento |
 
-**Relação 1:n** — um utilizador pode ter vários assets; cada asset está atribuído, no máximo, a um utilizador (campo `UserID` do Asset).
+**Relações:**
+
+- **User 1:n Asset** — um utilizador pode ter vários assets; cada asset está atribuído, no máximo, a um utilizador.
+- **Fornecedor 1:n Asset** — um fornecedor pode fornecer vários assets; cada asset vem de um fornecedor.
+- **Asset 1:1 Stock** — cada asset tem, no máximo, um registo de stock.
 
 ### Endpoints
 
@@ -82,12 +92,23 @@ A API está documentada no ficheiro [`openapi.yaml`](openapi.yaml), no formato *
 | `POST` | `/User` | Criar utilizador | 201, 400, 409, 500 |
 | `GET` | `/User/{UserID}` | Obter um utilizador | 200, 400, 404, 500 |
 | `PATCH` | `/User/{UserID}` | Alterar um utilizador | 200, 400, 404, 409, 500 |
-| `GET` | `/User/{UserID}/assets` | Assets de um utilizador (relação 1:n) | 200, 400, 404, 500 |
+| `GET` | `/User/{UserID}/assets` | Assets de um utilizador (User 1:n Asset) | 200, 400, 404, 500 |
+| `GET` | `/fornecedor` | Listar fornecedores | 200, 500 |
+| `POST` | `/fornecedor` | Criar fornecedor | 201, 400, 409, 500 |
+| `GET` | `/fornecedor/{FornecedorID}` | Obter um fornecedor | 200, 400, 404, 500 |
+| `PATCH` | `/fornecedor/{FornecedorID}` | Alterar um fornecedor | 200, 400, 404, 409, 500 |
+| `DELETE` | `/fornecedor/{FornecedorID}` | Apagar um fornecedor | 204, 404, 409, 500 |
+| `GET` | `/fornecedor/{FornecedorID}/assets` | Assets de um fornecedor (Fornecedor 1:n Asset) | 200, 400, 404, 500 |
 | `GET` | `/asset` | Listar assets | 200, 500 |
 | `POST` | `/asset` | Criar asset | 201, 400, 404, 409, 500 |
 | `GET` | `/asset/{AssetID}` | Obter um asset | 200, 400, 404, 500 |
 | `PATCH` | `/asset/{AssetID}` | Alterar um asset | 200, 400, 404, 409, 500 |
 | `DELETE` | `/asset/{AssetID}` | Apagar um asset | 204, 400, 404, 500 |
+| `GET` | `/stock` | Listar stock | 200, 500 |
+| `POST` | `/stock` | Criar o stock de um asset | 201, 400, 404, 409, 500 |
+| `GET` | `/stock/{AssetID}` | Obter o stock de um asset | 200, 400, 404, 500 |
+| `PATCH` | `/stock/{AssetID}` | Alterar o stock de um asset | 200, 400, 404, 500 |
+| `DELETE` | `/stock/{AssetID}` | Apagar o stock de um asset | 204, 400, 404, 500 |
 
 ### Exemplo de pedido
 
@@ -123,11 +144,17 @@ Os erros são devolvidos em JSON, no formato:
 
 ### Postman
 
-## $\color{red}{\textsf{FALTA: COLLECTION DO POSTMAN}}$
+A pasta [`postman/`](postman/) contém:
 
-**Exportar a collection do Postman para a pasta `postman/` e colocar aqui o link.**
+- [`asset-manager.postman_collection.json`](postman/asset-manager.postman_collection.json) — a collection, com 42 pedidos organizados por recurso, relações, casos de erro e limpeza;
+- [`local.postman_environment.json`](postman/local.postman_environment.json) — o environment `local`, com a variável `baseUrl` (`http://localhost:8080`).
 
-Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
+Para usar:
+
+1. Arrancar a aplicação com `docker compose up -d`.
+2. No Postman, **Import** → escolher os dois ficheiros.
+3. Selecionar o environment **Asset Manager - local** (canto superior direito).
+4. Correr a collection inteira no **Collection Runner**, pela ordem das pastas. Os pedidos guardam os IDs criados (`{{userId}}`, `{{fornecedorId}}`, `{{assetId}}`) e usam-nos nos pedidos seguintes. Cada pedido tem testes automáticos que verificam o código de resposta e o conteúdo.
 
 ## Imagens Docker
 
@@ -154,7 +181,7 @@ Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
 
 ### $\color{red}{\textsf{FALTA PRINT: POST /USER COM CAMPOS EM FALTA E RESPOSTA 400}}$ (`erro-400.png`)
 
-### $\color{red}{\textsf{FALTA PRINT: COLLECTION NO POSTMAN}}$ (`postman.png`)
+### $\color{red}{\textsf{FALTA PRINT: COLLECTION RUNNER DO POSTMAN COM OS TESTES A PASSAR}}$ (`postman.png`)
 
 ### $\color{red}{\textsf{FALTA PRINT: DOCKER COMPOSE PS COM OS DOIS CONTENTORES A CORRER}}$ (`docker-compose-ps.png`)
 
@@ -175,15 +202,11 @@ Para a usar: no Postman, **Import** → escolher o ficheiro da collection.
 
 ## Relatório
 
-## $\color{red}{\textsf{FALTA: CAPÍTULOS DO RELATÓRIO}}$
-
-**Criar os ficheiros em `doc/` e voltar a pôr os links.**
-
-- Capítulo 1: Apresentação do projeto — $\color{red}{\textsf{FALTA}}$ `doc/c1.md`
-- Capítulo 2: Recursos — $\color{red}{\textsf{FALTA}}$ `doc/c2.md`
-- Capítulo 3: Produto — $\color{red}{\textsf{FALTA}}$ `doc/c3.md`
-- Capítulo 4: Apresentação — $\color{red}{\textsf{FALTA}}$ `doc/c4.md`
-- Utilização de Inteligência Artificial — $\color{red}{\textsf{FALTA}}$ `doc/ia.md`
+- Capítulo 1: [Apresentação do projeto](doc/c1.md)
+- Capítulo 2: [Recursos](doc/c2.md)
+- Capítulo 3: [Produto](doc/c3.md)
+- Capítulo 4: [Apresentação](doc/c4.md)
+- Capítulo 5: [Utilização de Inteligência Artificial](doc/c5.md)
 
 ## Equipa
 
