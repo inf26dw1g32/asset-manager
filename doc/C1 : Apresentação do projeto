@@ -1,0 +1,38 @@
+# C1 : Apresentação do projeto
+
+## Descrição
+
+O **Asset Manager** é uma API REST para gerir o inventário de equipamentos de uma organização. Permite registar os equipamentos (monitores, portáteis, desktops, telemóveis, headsets, teclados, ratos, mochilas e EPI), registar os utilizadores e saber, a cada momento, que equipamentos estão atribuídos a cada utilizador e quais estão disponíveis.
+
+Este tipo de aplicação responde a uma necessidade comum nos departamentos de informática: saber onde está cada equipamento, com quem está e qual o seu número de série, sem depender de folhas de cálculo dispersas.
+
+## Objetivos
+
+O trabalho foi desenvolvido no âmbito da Avaliação Contínua (Momento 2) da unidade curricular **Desenvolvimento Web I**. Os objetivos são:
+
+- desenhar uma camada de serviços REST com uma abordagem **design-first**, documentada no formato **OpenAPI 3.0**;
+- implementar os serviços em **Node.js**, com persistência dos dados em **MySQL**;
+- disponibilizar as representações dos recursos em **JSON**;
+- executar a aplicação num ambiente **multi-contentor** com **Docker** (API + base de dados);
+- disponibilizar uma **collection do Postman** para consulta dos recursos.
+
+## Âmbito
+
+A API disponibiliza operações para:
+
+- criar, consultar e alterar **utilizadores**;
+- criar, consultar, alterar e apagar **equipamentos (assets)**;
+- consultar os equipamentos atribuídos a um utilizador.
+
+## Grupo inf26dw1g32
+
+| Nome | Número |
+|---|---|
+| António Pereira | A022928 |
+| João Pinto | A050079 |
+| Luís Alves | A048579 |
+| Miguel Fernandes | A050287 |
+
+---
+< Anterior | [^ Início](../README.md) | [Seguinte >](c2.md)
+:--- | :---: | ---:
