@@ -1,27 +1,17 @@
-/* eslint-disable no-unused-vars */
 const Service = require('./Service');
+const db = require('../utils/db');
+const { assetColumns, formatAsset, findUser } = require('../utils/records');
+const { validateId, databaseError } = require('../utils/validation');
 
-/**
-* Retrieve all assets assigned to a specific user
-*
-* userID Long ID of the user whose assets will be retrieved
-* returns List
-* */
-const getUserAssets = ({ userID }) => new Promise(
-  async (resolve, reject) => {
-    try {
-      resolve(Service.successResponse({
-        userID,
-      }));
-    } catch (e) {
-      reject(Service.rejectResponse(
-        e.message || 'Invalid input',
-        e.status || 405,
-      ));
-    }
-  },
-);
+async function getUserAssets({ userId }) {
+  const id = validateId(userId, 'userId');
+  try {
+    await findUser(id);
+    const [assets] = await db.execute(`SELECT ${assetColumns} FROM \`Asset\` WHERE userId = ? ORDER BY assetId`, [id]);
+    return Service.successResponse(assets.map(formatAsset));
+  } catch (error) {
+    return databaseError(error);
+  }
+}
 
-module.exports = {
-  getUserAssets,
-};
+module.exports = { getUserAssets };

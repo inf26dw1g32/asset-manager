@@ -1,11 +1,11 @@
 {
   "name": "asset-manager",
   "version": "0.0.1",
-  "description": "Asset inventory and controller. Development Team:   - A050079@umaia.pt   - A048579@umaia.pt   - A022928@umaia.pt   - A050287@umaia.pt ",
+  "description": "Asset inventory and management API.",
   "main": "index.js",
   "scripts": {
-    "prestart": "npm install",
-    "start": "node index.js"
+    "start": "node --env-file-if-exists=.env index.js",
+    "test": "node --test tests/*.test.js"
   },
   "keywords": [
     "openapi-generator",

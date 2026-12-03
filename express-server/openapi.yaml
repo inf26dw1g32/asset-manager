@@ -1,0 +1,1012 @@
+openapi: 3.0.0
+info:
+  contact:
+    email: inf26dw1g32@gmail.com
+    name: inf26dw1g32
+  description: |
+    Asset inventory and management API.
+    Development Team:
+      - A050079@umaia.pt
+      - A048579@umaia.pt
+      - A022928@umaia.pt
+      - A050287@umaia.pt
+  title: Asset Manager
+  version: 0.0.1
+servers:
+- description: Local development server
+  url: http://localhost:8080
+paths:
+  /user:
+    get:
+      operationId: getAllUsers
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/User'
+                type: array
+          description: Users retrieved successfully
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve all users
+      tags:
+      - GetAllUsers
+      x-eov-operation-handler: controllers/GetAllUsersController
+    post:
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User created successfully
+        '400':
+          description: Invalid user data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: User already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Create a new user
+      tags:
+      - CreateUser
+      x-eov-operation-handler: controllers/CreateUserController
+  /user/{userId}:
+    get:
+      operationId: getUserById
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User retrieved successfully
+        '400':
+          description: Invalid userId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve user by ID
+      tags:
+      - GetUserById
+      x-eov-operation-handler: controllers/GetUserByIdController
+    patch:
+      operationId: updateUser
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/updateUser_request'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: User updated successfully
+        '400':
+          description: Invalid user data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Update user information
+      tags:
+      - UpdateUser
+      x-eov-operation-handler: controllers/UpdateUserController
+  /asset:
+    get:
+      operationId: getAllAssets
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Asset'
+                type: array
+          description: Assets retrieved successfully
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve all assets
+      tags:
+      - GetAllAssets
+      x-eov-operation-handler: controllers/GetAllAssetsController
+    post:
+      operationId: createAsset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Asset'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: Asset created successfully
+        '400':
+          description: Invalid asset data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Assigned user or supplier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Asset already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Create a new asset
+      tags:
+      - CreateAsset
+      x-eov-operation-handler: controllers/CreateAssetController
+  /asset/{assetId}:
+    delete:
+      operationId: deleteAsset
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: assetId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '204':
+          description: Asset deleted successfully
+        '400':
+          description: Invalid assetId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Asset not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Delete asset by ID
+      tags:
+      - DeleteAsset
+      x-eov-operation-handler: controllers/DeleteAssetController
+    get:
+      operationId: getAssetById
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: assetId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: Asset retrieved successfully
+        '400':
+          description: Invalid assetId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Asset not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve asset by ID
+      tags:
+      - GetAssetById
+      x-eov-operation-handler: controllers/GetAssetByIdController
+    patch:
+      operationId: updateAsset
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: assetId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/updateAsset_request'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Asset'
+          description: Asset updated successfully
+        '400':
+          description: Invalid asset data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Asset, assigned user or supplier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Asset already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Update asset information
+      tags:
+      - UpdateAsset
+      x-eov-operation-handler: controllers/UpdateAssetController
+      description: Only supplied fields are updated. To assign an asset, send status true and a valid
+        userId. To unassign it, send status false and userId null. Stock is updated in the same transaction.
+  /user/{userId}/assets:
+    get:
+      operationId: getUserAssets
+      parameters:
+      - description: ID of the user whose assets will be retrieved
+        example: 1
+        explode: false
+        in: path
+        name: userId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Asset'
+                type: array
+          description: User assets retrieved successfully
+        '400':
+          description: Invalid userId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve all assets assigned to a specific user
+      tags:
+      - GetUserAssets
+      x-eov-operation-handler: controllers/GetUserAssetsController
+  /stock:
+    get:
+      operationId: getAllStock
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Stock'
+                type: array
+          description: Stock retrieved successfully
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve all stock
+      tags:
+      - GetAllStock
+      x-eov-operation-handler: controllers/GetAllStockController
+  /stock/{assetId}:
+    get:
+      operationId: getStockByAssetId
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: assetId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+          description: Stock retrieved successfully
+        '400':
+          description: Invalid asset ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Stock not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve stock by assetId
+      tags:
+      - GetStockByAssetId
+      x-eov-operation-handler: controllers/GetStockByAssetIdController
+  /supplier:
+    get:
+      operationId: getAllSuppliers
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Supplier'
+                type: array
+          description: Supplier information retrieved successfully
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve all suppliers information
+      tags:
+      - GetAllSuppliers
+      x-eov-operation-handler: controllers/GetAllSuppliersController
+    post:
+      operationId: createSupplier
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Supplier'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: Supplier created successfully
+        '400':
+          description: Invalid supplier data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Supplier already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Create a new supplier
+      tags:
+      - CreateSupplier
+      x-eov-operation-handler: controllers/CreateSupplierController
+  /supplier/{supplierId}:
+    delete:
+      operationId: deleteSupplier
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: supplierId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '204':
+          description: Supplier deleted successfully
+        '400':
+          description: Invalid supplierId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Supplier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Delete supplier by ID
+      tags:
+      - DeleteSupplier
+      x-eov-operation-handler: controllers/DeleteSupplierController
+      description: Deletes the supplier and clears supplierId on associated assets without deleting those
+        assets.
+    get:
+      operationId: getSupplierById
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: supplierId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: Supplier retrieved successfully
+        '400':
+          description: Invalid supplierId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Supplier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Retrieve supplier by ID
+      tags:
+      - GetSupplierById
+      x-eov-operation-handler: controllers/GetSupplierByIdController
+    patch:
+      operationId: updateSupplier
+      parameters:
+      - example: 1
+        explode: false
+        in: path
+        name: supplierId
+        required: true
+        schema:
+          format: int64
+          minimum: 1
+          type: integer
+          maximum: 9007199254740991
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/updateSupplier_request'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+          description: Supplier updated successfully
+        '400':
+          description: Invalid supplier data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Supplier not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Supplier email or VAT number already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      summary: Update supplier information
+      tags:
+      - UpdateSupplier
+      x-eov-operation-handler: controllers/UpdateSupplierController
+components:
+  schemas:
+    User:
+      additionalProperties: false
+      example:
+        userId: 1
+        name: Miguel Silva
+        email: miguel.silva@gmail.com
+        department: IT
+      properties:
+        userId:
+          format: int64
+          readOnly: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        name:
+          example: Miguel Silva
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        email:
+          example: miguel.silva@gmail.com
+          format: email
+          type: string
+          minLength: 1
+          maxLength: 254
+          pattern: \S
+        department:
+          example: IT
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      required:
+      - department
+      - email
+      - name
+      - userId
+      title: User
+      type: object
+    Asset:
+      additionalProperties: false
+      example:
+        assetId: 1
+        category: Monitor
+        brand: Dell
+        serialNumber: serialNumber
+        status: true
+        supplierId: 6
+        userId: 1
+      properties:
+        assetId:
+          format: int64
+          readOnly: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        category:
+          enum:
+          - Monitor
+          - Mouse
+          - Keyboard
+          - Laptop
+          - Desktop
+          - MobilePhone
+          - Headset
+          - Backpack
+          example: Monitor
+          type: string
+        brand:
+          example: Dell
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        serialNumber:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        status:
+          description: |
+            True if the asset is assigned to a user, false if it is available.
+          example: true
+          type: boolean
+        supplierId:
+          description: Foreign key referencing Supplier.supplierId. Null if no supplier is associated.
+          format: int64
+          nullable: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        userId:
+          description: Foreign key referencing User.userId. Null if the asset is not assigned.
+          example: 1
+          format: int64
+          nullable: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      required:
+      - assetId
+      - brand
+      - category
+      - serialNumber
+      - status
+      title: Asset
+      type: object
+    Stock:
+      additionalProperties: false
+      example:
+        assetId: 1
+        quantityAvailable: 0
+        quantityTotal: 1
+        quantityInUse: 1
+      properties:
+        assetId:
+          description: Foreign key referencing Asset.assetId.
+          format: int64
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        quantityAvailable:
+          format: int64
+          minimum: 0
+          type: integer
+        quantityTotal:
+          format: int64
+          minimum: 0
+          type: integer
+        quantityInUse:
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+      - assetId
+      - quantityAvailable
+      - quantityInUse
+      - quantityTotal
+      title: Stock
+      type: object
+      description: One stock row per serialized asset. quantityTotal is one; quantityInUse is one when
+        assigned, otherwise quantityAvailable is one. Stock is maintained automatically by asset operations.
+    Supplier:
+      additionalProperties: false
+      example:
+        supplierId: 1
+        name: Joaquim LDA
+        address: Rua das flores
+        contact: +351 910000000
+        email: abc@gmail.com
+        vatNumber: PT-500158746
+      properties:
+        supplierId:
+          format: int64
+          readOnly: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        name:
+          example: Joaquim LDA
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        address:
+          example: Rua das flores
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        contact:
+          example: +351 910000000
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: \S
+        email:
+          example: abc@gmail.com
+          format: email
+          type: string
+          minLength: 1
+          maxLength: 254
+          pattern: \S
+        vatNumber:
+          example: PT-500158746
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: \S
+      required:
+      - address
+      - contact
+      - email
+      - name
+      - supplierId
+      - vatNumber
+      title: Supplier
+      type: object
+    updateUser_request:
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        email:
+          format: email
+          type: string
+          minLength: 1
+          maxLength: 254
+          pattern: \S
+        department:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+      type: object
+    updateAsset_request:
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        category:
+          enum:
+          - Monitor
+          - Mouse
+          - Keyboard
+          - Laptop
+          - Desktop
+          - MobilePhone
+          - Headset
+          - Backpack
+          type: string
+        brand:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        serialNumber:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        status:
+          type: boolean
+        userId:
+          format: int64
+          nullable: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        supplierId:
+          description: Foreign key referencing Supplier.supplierId. Null if no supplier is associated.
+          format: int64
+          nullable: true
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      type: object
+    updateSupplier_request:
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+          pattern: \S
+        address:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: \S
+        contact:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: \S
+        email:
+          format: email
+          type: string
+          minLength: 1
+          maxLength: 254
+          pattern: \S
+        vatNumber:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: \S
+      type: object
+    Error:
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+tags:
+- name: GetAllUsers
+- name: CreateUser
+- name: GetUserById
+- name: UpdateUser
+- name: GetAllAssets
+- name: CreateAsset
+- name: DeleteAsset
+- name: GetAssetById
+- name: UpdateAsset
+- name: GetUserAssets
+- name: GetAllStock
+- name: GetStockByAssetId
+- name: GetAllSuppliers
+- name: CreateSupplier
+- name: DeleteSupplier
+- name: GetSupplierById
+- name: UpdateSupplier

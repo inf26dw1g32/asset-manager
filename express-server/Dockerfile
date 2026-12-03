@@ -1,5 +1,5 @@
 # Uses Node.js 24
-FROM asset-manager-node:1.0
+FROM node:24-bookworm-slim
 
 # Sets the application folder
 WORKDIR /asset-manager

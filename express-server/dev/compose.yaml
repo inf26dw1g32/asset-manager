@@ -1,0 +1,46 @@
+name: dw1
+services:
+  mysql:
+    image: asset-manager-mysql:${IMAGE_TAG:-1.0}
+    build:
+      context: ../mysql
+      dockerfile: Dockerfile
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_DATABASE: asset_manager
+    ports:
+    - 127.0.0.1:3306:3306
+    volumes:
+    - mysql_data:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - 127.0.0.1
+      - --silent
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+  api:
+    image: asset-manager-api:${IMAGE_TAG:-1.0}
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: mysql
+      DB_PORT: '3306'
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: asset_manager
+      NODE_ENV: development
+    ports:
+    - 127.0.0.1:8080:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  mysql_data:
+    name: asset-manager-initial-data

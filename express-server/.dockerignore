@@ -2,4 +2,11 @@ node_modules
 .git
 *.log
 *.tar
+*.zip
 .env
+.env.*
+mysql
+tests
+docs
+dev
+prod

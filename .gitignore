@@ -5,3 +5,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+# Demo environment files are included for the course delivery.
+!express-server/dev/.env
+!express-server/prod/.env
