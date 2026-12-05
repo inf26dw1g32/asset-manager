@@ -27,7 +27,7 @@ A API foi desenvolvida com uma abordagem **design-first**. Primeiro definimos o 
 
 ### Pré-requisitos
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (inclui o Docker Compose)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) 
 
 ### Com as imagens do DockerHub
 
