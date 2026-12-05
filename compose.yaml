@@ -1,4 +1,0 @@
-# Starts the application from the repository root with the Docker Hub images.
-# Same as running "docker compose up" in express-server/prod.
-include:
-  - express-server/prod/compose.yaml
