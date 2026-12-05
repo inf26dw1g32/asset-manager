@@ -8,7 +8,7 @@ Desenvolvido pelo grupo **inf26dw1g32**: António Pereira, João Pinto, Luís Al
 
 O **Asset Manager** é uma API REST para gerir o inventário de equipamentos de uma organização, mostrando a que utilizador está atribuído cada equipamento, de que fornecedor veio e se está em stock ou em uso.
 
-A API foi desenvolvida com uma abordagem **design-first**. Primeiro definimos o contrato da API no formato **OpenAPI 3.0** e, a partir dele, gerámos a estrutura do servidor **Node.js/Express** com o OpenAPI Generator. Os dados são guardados em **MySQL** e a aplicação corre em **Docker** (dois contentores: API + base de dados).
+A API foi desenvolvida com uma abordagem **design-first**. Primeiro definimos o contrato da API no formato **OpenAPI 3.0** e, a partir dele, gerámos a estrutura do servidor **Node.js/Express** com o OpenAPI Generator. Os dados são guardados em **MySQL** e a aplicação corre em **Docker** (dois containers: API + base de dados).
 
 ## Organização do repositório
 
