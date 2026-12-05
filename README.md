@@ -129,11 +129,17 @@ Os erros são devolvidos em JSON, no formato:
 
 ### Postman
 
-A pasta [`postman/`](postman/) contém a collection e o environment `local` (variável `baseUrl` = `http://localhost:8080`). Para usar: arrancar a aplicação, **Import** dos dois ficheiros no Postman, selecionar o environment e correr a collection no **Collection Runner**.
+A pasta [`postman/`](postman/) contém:
 
-## $\color{red}{\textsf{FALTA: ATUALIZAR A COLLECTION DO POSTMAN}}$
+- [`asset-manager.postman_collection.json`](postman/asset-manager.postman_collection.json) — a collection, com 40 pedidos e 108 testes, organizados por recurso, relações, casos de erro e limpeza;
+- [`local.postman_environment.json`](postman/local.postman_environment.json) — o environment `local`, com a variável `baseUrl` (`http://localhost:8080`).
 
-**A collection da pasta `postman/` ainda usa os nomes antigos da API (`/User`, `Nome`, `/fornecedor`, `QTD_Total`…). Com a API atual, 59 dos 91 testes falham. Tem de ser atualizada por quem a fez, com os caminhos e campos atuais (`/user`, `name`, `/supplier`…).**
+Para usar:
+
+1. Arrancar a aplicação (ver [Como executar](#como-executar)).
+2. No Postman, **Import** → escolher os dois ficheiros.
+3. Selecionar o environment **Asset Manager - local** (canto superior direito).
+4. Correr a collection inteira no **Collection Runner**, pela ordem das pastas. Os pedidos guardam os IDs criados (`{{userId}}`, `{{supplierId}}`, `{{assetId}}`) e usam-nos nos pedidos seguintes. A collection pode ser executada várias vezes seguidas.
 
 ### Testes automáticos
 
@@ -162,8 +168,8 @@ Capturas da aplicação a correr com as imagens do DockerHub (`express-server/pr
 | Documentação da API no Swagger UI | `POST /user` — utilizador criado (201) |
 | <img src="doc/images/user-assets.png" width="380" alt="GET /user/1/assets"> | <img src="doc/images/erro-400.png" width="380" alt="POST /user sem campos obrigatórios, resposta 400"> |
 | `GET /user/1/assets` — relação Utilizador 1:n Equipamento | Validação automática — campos em falta (400) |
-| $\color{red}{\textsf{FALTA PRINT DO POSTMAN}}$ | <img src="doc/images/docker-compose-ps.png" width="380" alt="docker compose ps com os dois contentores"> |
-| Collection Runner com os testes a passar (`postman.png`) | `docker compose ps`: API e MySQL (*healthy*) |
+| <img src="doc/images/postman.png" width="380" alt="Collection do Postman com os testes a passar"> | <img src="doc/images/docker-compose-ps.png" width="380" alt="docker compose ps com os dois contentores"> |
+| Collection do Postman: 40 pedidos, 108 testes a passar | `docker compose ps`: API e MySQL (*healthy*) |
 
 ## Tecnologias
 
