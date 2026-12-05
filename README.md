@@ -29,7 +29,7 @@ A API foi desenvolvida com uma abordagem **design-first**. Primeiro definimos o 
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (inclui o Docker Compose)
 
-### Com as imagens do DockerHub (recomendado)
+### Com as imagens do DockerHub
 
 ```bash
 git clone https://github.com/inf26dw1g32/asset-manager.git
